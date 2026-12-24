@@ -6,6 +6,7 @@ import ControlPanel from './components/ControlPanel';
 import MobilePreview from './components/MobilePreview';
 import { buildQrValue, MISSING_CONTENT_MESSAGE } from './qrContent';
 import { roundedFontCSS } from './roundedFont';
+import { PRINT_HEIGHT_CM, withPrintSize } from './pngPrintSize';
 import { Car, Globe, Sparkles } from 'lucide-react';
 
 const XLogo: React.FC<{ className?: string }> = ({ className }) => (
@@ -78,9 +79,10 @@ const App: React.FC = () => {
           
           console.log('Görsel oluşturuldu, indirme başlatılıyor...');
           
+          const fileUrl = URL.createObjectURL(await withPrintSize(dataUrl, PRINT_HEIGHT_CM));
           const link = document.createElement('a');
           link.download = `arac-qr-sticker-${Date.now()}.png`;
-          link.href = dataUrl;
+          link.href = fileUrl;
           link.style.display = 'none';
           document.body.appendChild(link);
           link.click();
@@ -95,6 +97,8 @@ const App: React.FC = () => {
               console.log('Link cleanup hatası:', e);
             }
           }, 100);
+          // Yavaş cihazda indirme yarıda kalmasın diye geç bırakılır
+          setTimeout(() => URL.revokeObjectURL(fileUrl), 60_000);
           
           console.log('İndirme tamamlandı');
         } catch (err) {
