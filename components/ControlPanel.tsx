@@ -1,7 +1,8 @@
 import React from 'react';
 import { StickerData, PRESET_MESSAGES, StickerTheme, TextStyle } from '../types';
 import { ROUNDED_FONT } from '../roundedFont';
-import { Download, Palette, Type, Smartphone, Check } from 'lucide-react';
+import QrContentField from './QrContentField';
+import { Download, Palette, Type, Check } from 'lucide-react';
 
 interface ControlPanelProps {
   data: StickerData;
@@ -27,36 +28,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ data, onChange, onDownload 
   return (
     <div className="bg-white/80 backdrop-blur-md rounded-3xl shadow-xl border border-white/50 p-6 md:p-8 w-full max-w-lg mx-auto relative z-10">
       
-      {/* Phone Number Input - The most important part */}
-      <div className="mb-8 relative z-10">
-        <label className="flex items-center gap-2 text-sm font-bold text-gray-700 mb-3">
-          <Smartphone className="w-4 h-4 text-blue-600" />
-          TELEFON NUMARASI
-        </label>
-        <div className="relative group">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xl select-none pointer-events-none group-focus-within:text-blue-600 transition-colors z-30">+90</span>
-          <input
-            type="tel"
-            inputMode="numeric"
-            value={data.phoneNumber}
-            onChange={(e) => {
-              // +90 QR'a ayrıca eklenir; başa yazılan 0 ve 90 numaraya karışmasın
-              let val = e.target.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
-              if (val.length > 10 && val.startsWith('90')) {
-                val = val.slice(2).replace(/^0+/, '');
-              }
-              if (val.length > 10) {
-                return;
-              }
-              onChange('phoneNumber', val);
-            }}
-            placeholder="5321234567"
-            className="w-full pl-[4.25rem] pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all font-mono text-xl font-medium tracking-wide placeholder:text-gray-300 relative z-20 touch-manipulation"
-            style={{ WebkitAppearance: 'none', WebkitTapHighlightColor: 'transparent' }}
-          />
-        </div>
-        <p className="text-xs text-gray-400 mt-2 px-1">Örn: 5321234567 (+90 otomatik eklenir)</p>
-      </div>
+      <QrContentField data={data} onChange={onChange} />
 
       <div className="space-y-8">
         
@@ -127,7 +99,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ data, onChange, onDownload 
               
               {/* Quick Messages */}
               <div className="flex flex-wrap gap-2">
-                {PRESET_MESSAGES.map((msg, idx) => (
+                {PRESET_MESSAGES[data.linkType].map((msg, idx) => (
                   <button
                     key={idx}
                     onClick={() => onChange('bodyText', msg)}

@@ -6,7 +6,7 @@ Araç camı için özel QR kodlu sticker'lar oluşturan modern ve kullanıcı do
 
 - **5 Farklı Tema**: Klasik, Koyu, Mavi, Beyaz ve Ultra temalar
 - **Yüksek Kaliteli Çıktı**: Yüksek çözünürlükte PNG formatında indirme
-- **Hızlı İletişim**: QR kod okutularak doğrudan telefon arama
+- **Hızlı İletişim**: QR kod okutularak doğrudan telefon arama, web sitesi veya sosyal medya profili açma
 - **Özelleştirilebilir İçerik**: Hazır mesaj şablonları veya kendi metninizi ekleyin
 - **Canlı Önizleme**: Değişikliklerinizi anında görün
 - **Modern Arayüz**: Responsive ve kullanıcı dostu tasarım
@@ -77,7 +77,7 @@ Build edilmiş dosyalar `.next` klasöründe oluşturulur.
 
 ## 📱 Kullanım
 
-1. **Telefon Numarası**: Telefon numaranızı girin (örn. 5321234567, +90 otomatik eklenir)
+1. **QR İçeriği**: Telefon, Web sitesi veya Sosyal medya seçip bilginizi girin (telefona +90 otomatik eklenir)
 2. **Tema Seçin**: 5 farklı temadan birini seçin
 3. **İçerik Düzenleyin**: Hazır mesajları kullanın veya kendi metninizi yazın
 4. **İndirin**: Yüksek kaliteli PNG formatında sticker'ı indirin

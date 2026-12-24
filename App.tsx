@@ -4,6 +4,7 @@ import { StickerData, DEFAULT_STICKER_DATA } from './types';
 const StickerPreview = dynamic(() => import('./components/StickerPreview'), { ssr: false });
 import ControlPanel from './components/ControlPanel';
 import MobilePreview from './components/MobilePreview';
+import { buildQrValue, MISSING_CONTENT_MESSAGE } from './qrContent';
 import { roundedFontCSS } from './roundedFont';
 import { Car, Globe, Sparkles } from 'lucide-react';
 
@@ -25,6 +26,12 @@ const App: React.FC = () => {
     // Only run on client-side
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       console.log('Download: window veya document undefined');
+      return;
+    }
+
+    // Boş ya da geçersiz içerikle çalışmayan bir etiket inmesin
+    if (!buildQrValue(stickerData)) {
+      alert(MISSING_CONTENT_MESSAGE[stickerData.linkType]);
       return;
     }
 
@@ -98,7 +105,7 @@ const App: React.FC = () => {
     };
 
     tryDownload();
-  }, [stickerData.textStyle]);
+  }, [stickerData]);
 
   return (
     <div className="min-h-screen bg-[#F0F2F5] text-gray-800 font-sans selection:bg-blue-200">
