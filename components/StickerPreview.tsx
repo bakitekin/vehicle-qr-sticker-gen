@@ -8,8 +8,8 @@ import { AtSign, Globe, Smartphone } from 'lucide-react';
 // Etiket ölçüleri (scale ile çarpılır). QR'ın yeri sabittir; yazı kendi alanına sığana kadar küçülür.
 const QR_TOP = 12.5;
 const TEXT_GAP = 13;
-const TEXT_HEIGHT = 108;
-const TEXT_SIZE = 24;
+const TEXT_HEIGHT = 120;
+const TEXT_SIZE = 32;
 /** Uzun bir kelime buna kadar küçülür, yine sığmazsa bölünür. */
 const WORD_BREAK_SIZE = 14;
 const MIN_TEXT_SIZE = 5;
@@ -160,7 +160,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
   return (
     <div 
       ref={ref}
-      className={`relative flex flex-col items-center px-6 overflow-hidden ${styles.container} ${styles.border} rounded-[3rem]`}
+      className={`relative flex flex-col items-center px-4 overflow-hidden ${styles.container} ${styles.border} rounded-[3rem]`}
       style={{
         width: `${274 * scale}px`,
         height: `${410 * scale}px`,
@@ -169,7 +169,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
     >
       {/* Decorative Top Shine for 'Creative' look (only visible on dark themes) */}
       {(theme === 'modern' || theme === 'navy' || theme === 'ultra') && (
-        <div className="absolute top-10 inset-x-0 h-40 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-white/10 to-transparent pointer-events-none" />
       )}
 
       {/* Hero QR Section - Maximized Size */}
@@ -200,7 +200,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
       >
         <p 
           ref={textRef}
-          className={`max-w-full font-black text-center leading-tight uppercase ${styles.content} opacity-90`}
+          className={`max-w-full font-black text-center leading-tight uppercase ${styles.content}`}
           style={textStyle === 'rounded' ? { fontFamily: `"${ROUNDED_FONT}", ui-sans-serif, system-ui, sans-serif`, lineHeight: 1.25 / ROUNDED_RATIO } : undefined}
         >
           {bodyText}
