@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Yuvarlak yazı stili; ad ve dosya roundedFont.ts ile aynı olmalı */
+@font-face {
+  font-family: "Baloo 2 Sticker";
+  src: url("/fonts/baloo2-extrabold.ttf") format("truetype");
+  font-weight: 900;
+  font-display: swap;
+}
+
 html, body, #__next {
   height: 100%;
 }

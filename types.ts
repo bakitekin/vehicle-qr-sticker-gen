@@ -1,10 +1,12 @@
 export type StickerTheme = 'classic' | 'modern' | 'minimal' | 'navy' | 'ultra';
+export type TextStyle = 'normal' | 'rounded';
 
 export interface StickerData {
   phoneNumber: string;
   headerText: string;
   bodyText: string;
   theme: StickerTheme;
+  textStyle: TextStyle;
 }
 
 export const PRESET_MESSAGES = [
@@ -18,5 +20,6 @@ export const DEFAULT_STICKER_DATA: StickerData = {
   phoneNumber: '',
   headerText: 'İLETİŞİM',
   bodyText: 'ARAÇ SAHİBİNE ULAŞMAK İÇİN OKUTUN',
-  theme: 'classic'
+  theme: 'classic',
+  textStyle: 'normal'
 };

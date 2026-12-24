@@ -3,7 +3,15 @@ import dynamic from 'next/dynamic';
 import { StickerData, DEFAULT_STICKER_DATA } from './types';
 const StickerPreview = dynamic(() => import('./components/StickerPreview'), { ssr: false });
 import ControlPanel from './components/ControlPanel';
-import { Car, Sparkles, Twitter } from 'lucide-react';
+import MobilePreview from './components/MobilePreview';
+import { roundedFontCSS } from './roundedFont';
+import { Car, Globe, Sparkles } from 'lucide-react';
+
+const XLogo: React.FC<{ className?: string }> = ({ className }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} role="img" aria-label="X">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
 
 const App: React.FC = () => {
   const [stickerData, setStickerData] = useState<StickerData>(DEFAULT_STICKER_DATA);
@@ -58,6 +66,7 @@ const App: React.FC = () => {
             cacheBust: true, 
             pixelRatio: 4,
             skipFonts: true, // Skip external fonts to avoid CORS errors
+            fontEmbedCSS: stickerData.textStyle === 'rounded' ? await roundedFontCSS() : undefined,
           });
           
           console.log('Görsel oluşturuldu, indirme başlatılıyor...');
@@ -89,7 +98,7 @@ const App: React.FC = () => {
     };
 
     tryDownload();
-  }, []);
+  }, [stickerData.textStyle]);
 
   return (
     <div className="min-h-screen bg-[#F0F2F5] text-gray-800 font-sans selection:bg-blue-200">
@@ -110,14 +119,11 @@ const App: React.FC = () => {
         </div>
       </header>
 
-      <main className="pt-24 pb-12 px-4 max-w-7xl mx-auto">
+      <main className="pt-20 lg:pt-24 pb-32 lg:pb-12 px-4 max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
           
           {/* Left: Design Controls */}
-          <div className="lg:col-span-5 order-2 lg:order-1 relative z-10">
-             <div className="mb-4 lg:hidden text-center">
-                <p className="text-gray-500 text-sm">Aşağıdan düzenlemeleri yapın</p>
-             </div>
+          <div className="lg:col-span-5 order-2 lg:order-1 min-w-0 relative z-10">
              <ControlPanel 
                 data={stickerData} 
                 onChange={handleDataChange} 
@@ -126,27 +132,39 @@ const App: React.FC = () => {
           </div>
 
           {/* Right: Live Preview */}
-          <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center sticky top-28 relative z-0">
+          <div className="lg:col-span-7 order-1 lg:order-2 min-w-0 flex flex-col items-center relative lg:sticky lg:top-28 z-0">
             
             {/* Made by Badge */}
             <div className="mb-4 lg:mb-6">
-              <a 
-                href="https://x.com/Fx_SoldieRR" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-full text-[10px] lg:text-xs font-medium text-gray-600 hover:text-gray-900 hover:border-gray-300 hover:shadow-sm transition-all duration-200 group"
-              >
-                <span className="text-[9px] lg:text-[10px]">Made by</span>
-                <Twitter className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                <span className="font-semibold text-gray-700 group-hover:text-blue-600 transition-colors text-[10px] lg:text-xs">Baki Tekin</span>
-              </a>
+              <div className="inline-flex items-center gap-2 lg:gap-2.5 px-3 lg:px-4 py-1.5 lg:py-2 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-full text-[10px] lg:text-xs font-medium text-gray-600 hover:border-gray-300 hover:shadow-sm transition-all duration-200">
+                <a
+                  href="https://x.com/Fx_SoldieRR"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 lg:gap-2 group"
+                >
+                  <span className="text-[9px] lg:text-[10px]">Made by</span>
+                  <XLogo className="w-2.5 h-2.5 lg:w-3 lg:h-3 text-gray-500 group-hover:text-blue-500 transition-colors" />
+                  <span className="font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">Baki Tekin</span>
+                </a>
+                <span className="w-px h-3 bg-gray-300" aria-hidden="true" />
+                <a
+                  href="https://bakitekin.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 lg:gap-1.5 group"
+                >
+                  <Globe className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors" />
+                  <span className="font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">bakitekin.com</span>
+                </a>
+              </div>
             </div>
 
-            <div className="text-center mb-8">
-              <h1 className="text-3xl lg:text-4xl font-black text-gray-900 mb-3 tracking-tight">
+            <div className="text-center mb-5 lg:mb-8">
+              <h1 className="text-2xl lg:text-4xl font-black text-gray-900 mb-1.5 lg:mb-3 tracking-tight">
                 Aracın İçin <span className="text-blue-600">Akıllı Etiket</span>
               </h1>
-              <p className="text-gray-500 text-lg max-w-md mx-auto">
+              <p className="text-gray-500 text-sm lg:text-lg max-w-md mx-auto">
                 Telefon numaranı gizli tutmana gerek yok, sadece QR kodu oluştur ve aracına yapıştır.
               </p>
             </div>
@@ -157,15 +175,20 @@ const App: React.FC = () => {
                <div className="absolute -inset-4 bg-gradient-to-tr from-blue-500/20 to-purple-500/20 rounded-[3rem] blur-2xl opacity-50 pointer-events-none"></div>
                
                {/* Wrapper for the shadow that shouldn't be in the download */}
-               <div className="relative transition-transform duration-500 hover:scale-[1.02] hover:-rotate-1 drop-shadow-2xl" ref={stickerRef}>
-                 <StickerPreview data={stickerData} scale={1.1} />
+               {/* Mobilde %62 boyutunda gösterilir; indirilen dosya tam boyuttan üretilir */}
+               <div className="w-[187px] h-[280px] lg:w-auto lg:h-auto">
+                 <div className="w-[301.4px] origin-top-left scale-[0.62] lg:scale-100">
+                   <div className="relative transition-transform duration-500 hover:scale-[1.02] hover:-rotate-1 drop-shadow-2xl" ref={stickerRef}>
+                     <StickerPreview data={stickerData} scale={1.1} />
+                   </div>
+                 </div>
                </div>
 
                {/* Reflection effect for realism */}
                <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/10 to-transparent pointer-events-none rounded-r-lg opacity-50"></div>
             </div>
 
-            <div className="mt-12 flex items-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+            <div className="mt-12 hidden lg:flex items-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
               <div className="flex flex-col items-center gap-1">
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
                   <span className="text-xl">📷</span>
@@ -184,6 +207,8 @@ const App: React.FC = () => {
           </div>
         </div>
       </main>
+
+      <MobilePreview data={stickerData} onDownload={handleDownload} />
     </div>
   );
 };

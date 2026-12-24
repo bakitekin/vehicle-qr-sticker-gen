@@ -77,7 +77,7 @@ Build edilmiş dosyalar `.next` klasöründe oluşturulur.
 
 ## 📱 Kullanım
 
-1. **Telefon Numarası**: Telefon numaranızı girin (90 ile başlayan format: 905551234567)
+1. **Telefon Numarası**: Telefon numaranızı girin (örn. 5321234567, +90 otomatik eklenir)
 2. **Tema Seçin**: 5 farklı temadan birini seçin
 3. **İçerik Düzenleyin**: Hazır mesajları kullanın veya kendi metninizi yazın
 4. **İndirin**: Yüksek kaliteli PNG formatında sticker'ı indirin
@@ -101,4 +101,4 @@ Bu proje özel kullanım içindir.
 - Ultra tema, cam sticker'lar için en iyi görünürlüğü sağlar
 - QR kodun okunabilirliği için yeterli boşluk bırakın
 - Sticker'ı düz ve temiz bir yüzeye yapıştırın
-- Telefon numaranızı doğru formatta girin (90 ile başlayan 12 haneli)
+- Telefon numaranızı 10 haneli girin; ülke kodu QR'a otomatik eklenir

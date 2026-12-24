@@ -1,7 +1,19 @@
-import React, { forwardRef, useEffect, useRef } from 'react';
+import React, { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { StickerData } from '../types';
+import { ROUNDED_FONT } from '../roundedFont';
 import { Smartphone } from 'lucide-react';
+
+// Etiket ölçüleri (scale ile çarpılır). QR'ın yeri sabittir; yazı kendi alanına sığana kadar küçülür.
+const QR_TOP = 12.5;
+const TEXT_GAP = 13;
+const TEXT_HEIGHT = 108;
+const TEXT_SIZE = 24;
+/** Uzun bir kelime buna kadar küçülür, yine sığmazsa bölünür. */
+const WORD_BREAK_SIZE = 14;
+const MIN_TEXT_SIZE = 5;
+/** Yuvarlak fontun harfleri aynı puntoda daha küçüktür; düz yazıyla aynı boyda görünsün. */
+const ROUNDED_RATIO = 1.13;
 
 interface StickerPreviewProps {
   data: StickerData;
@@ -9,10 +21,10 @@ interface StickerPreviewProps {
 }
 
 const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, scale = 1 }, ref) => {
-  const { phoneNumber, bodyText, theme } = data;
+  const { phoneNumber, bodyText, theme, textStyle } = data;
   const qrContainerRef = useRef<HTMLDivElement>(null);
   
-  const qrValue = phoneNumber ? `tel:${phoneNumber}` : 'https://google.com';
+  const qrValue = phoneNumber ? `tel:+90${phoneNumber}` : 'https://google.com';
 
   const getThemeStyles = () => {
     switch (theme) {
@@ -61,6 +73,48 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
   };
 
   const styles = getThemeStyles();
+  const borderWidth = styles.border ? 8 : 0;
+
+  // Yazıyı alanına sığdır; ekrana çizilmeden önce çalışır, titreme olmaz
+  const textRef = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    const box = text?.parentElement;
+    if (!text || !box) return;
+
+    const fit = () => {
+      let size = TEXT_SIZE;
+      const apply = () => {
+        text.style.fontSize = `${size * scale * (textStyle === 'rounded' ? ROUNDED_RATIO : 1)}px`;
+      };
+      text.style.overflowWrap = 'normal';
+      apply();
+      while (size > WORD_BREAK_SIZE && (text.scrollWidth > box.clientWidth || text.offsetHeight > box.clientHeight)) {
+        size -= 0.5;
+        apply();
+      }
+      text.style.overflowWrap = 'anywhere';
+      while (size > MIN_TEXT_SIZE && text.offsetHeight > box.clientHeight) {
+        size -= 0.5;
+        apply();
+      }
+    };
+    fit();
+
+    // Gizliyken ölçülemez; görünür olunca yeniden sığdır
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+
+    // Yuvarlak font sonradan yüklenirse harf genişlikleri değişir, yeniden sığdır
+    let active = true;
+    if (textStyle === 'rounded') {
+      document.fonts.load(`900 24px "${ROUNDED_FONT}"`).then(() => active && fit(), () => {});
+    }
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [bodyText, scale, theme, textStyle]);
 
   // QR kod render edildikten sonra alignment pattern'ları yuvarlak yap
   useEffect(() => {
@@ -281,10 +335,11 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
   return (
     <div 
       ref={ref}
-      className={`relative flex flex-col items-center justify-center gap-6 p-6 overflow-hidden ${styles.container} ${styles.border} rounded-[3rem]`}
+      className={`relative flex flex-col items-center px-6 overflow-hidden ${styles.container} ${styles.border} rounded-[3rem]`}
       style={{
         width: `${274 * scale}px`,
         height: `${410 * scale}px`,
+        paddingTop: `${QR_TOP * scale - borderWidth}px`,
       }}
     >
       {/* Decorative Top Shine for 'Creative' look (only visible on dark themes) */}
@@ -293,7 +348,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
       )}
 
       {/* Hero QR Section - Maximized Size */}
-      <div className="relative z-10 flex-grow flex items-center justify-center  ">
+      <div className="relative z-10 shrink-0 flex items-center justify-center">
         {/* The visual container for the QR */}
         <div ref={qrContainerRef} className={`${styles.qrContainer} p-4 rounded-[2rem] shadow-sm`}>
           <QRCodeCanvas
@@ -314,10 +369,14 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
       </div>
 
       {/* Footer Text */}
-      <div className={`relative z-10 w-full flex items-start justify-center pb-8 h-[40%]`}>
+      <div
+        className="relative z-10 w-full shrink-0 flex items-center justify-center"
+        style={{ marginTop: `${TEXT_GAP * scale}px`, height: `${TEXT_HEIGHT * scale}px` }}
+      >
         <p 
-          className={`font-black text-center leading-tight uppercase ${styles.content} opacity-90`}
-          style={{ fontSize: `${24 * scale}px` }}
+          ref={textRef}
+          className={`max-w-full font-black text-center leading-tight uppercase ${styles.content} opacity-90`}
+          style={textStyle === 'rounded' ? { fontFamily: `"${ROUNDED_FONT}", ui-sans-serif, system-ui, sans-serif`, lineHeight: 1.25 / ROUNDED_RATIO } : undefined}
         >
           {bodyText}
         </p>
