@@ -2,14 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #__next {
-  height: 100%;
+/* Yazı stili örnekleri, adlar lib/options.ts kimlikleriyle eşleşir; dosyalar etiketi çizen fontlarla aynıdır. */
+@font-face {
+  font-family: "sticker-tabela";
+  src: url("/fonts/overpass-black.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "sticker-afis";
+  src: url("/fonts/anton.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "sticker-blok";
+  src: url("/fonts/archivo-black.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "sticker-yuvarlak";
+  src: url("/fonts/baloo2-extrabold.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "sticker-spor";
+  src: url("/fonts/chakra-petch-bold.ttf");
+  font-display: swap;
 }
 
-body {
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, "Helvetica Neue", Arial;
-  background-color: #f3f4f6;
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  :is(button, a, textarea):focus-visible {
+    outline: 3px solid theme("colors.plate.DEFAULT");
+    outline-offset: 2px;
+  }
 }
 
-
+@layer components {
+  /* Etiket 2:3 oranını korur ve hem genişliğe hem ekran yüksekliğine sığar. */
+  .sticker {
+    width: min(100%, 13rem);
+    filter: drop-shadow(0 10px 18px rgb(22 41 48 / 0.28));
+  }
+  .sticker svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @screen lg {
+    .sticker { width: min(100%, 28rem, calc((100vh - 6rem) * 2 / 3)); }
+  }
+}

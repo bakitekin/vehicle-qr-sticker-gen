@@ -1,191 +1,228 @@
-import React, { useState, useRef, useCallback } from 'react';
-import dynamic from 'next/dynamic';
-import { StickerData, DEFAULT_STICKER_DATA } from './types';
-const StickerPreview = dynamic(() => import('./components/StickerPreview'), { ssr: false });
-import ControlPanel from './components/ControlPanel';
-import { Car, Sparkles, Twitter } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import ChoiceGroup from './components/ChoiceGroup';
+import PhoneField from './components/PhoneField';
+import { downloadBlob, svgToPng } from './lib/export';
+import { prepareText } from './lib/lettering';
+import {
+  DEFAULT_OPTIONS,
+  FONTS,
+  MAX_TEXT_LENGTH,
+  PRESET_MESSAGES,
+  THEMES,
+  type FontId,
+  type StickerOptions,
+  type ThemeId,
+} from './lib/options';
+import { isValidPhone } from './lib/phone';
+import { buildStickerSvg } from './lib/sticker';
+import { useStickerFont } from './lib/useStickerFont';
 
-const App: React.FC = () => {
-  const [stickerData, setStickerData] = useState<StickerData>(DEFAULT_STICKER_DATA);
-  const stickerRef = useRef<HTMLDivElement>(null);
+type Format = 'png' | 'svg';
 
-  const handleDataChange = (key: keyof StickerData, value: string) => {
-    setStickerData((prev) => ({ ...prev, [key]: value }));
-  };
+export default function App() {
+  const [options, setOptions] = useState<StickerOptions>(DEFAULT_OPTIONS);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const phoneRef = useRef<HTMLInputElement>(null);
 
-  const handleDownload = useCallback(() => {
-    // Only run on client-side
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-      console.log('Download: window veya document undefined');
+  const { font, ready: fontReady, failed: fontFailed } = useStickerFont(options.font);
+  const svg = useMemo(() => buildStickerSvg(options, font), [options, font]);
+
+  const droppedCharacters = useMemo(() => {
+    if (!font) return false;
+    const kept = prepareText(options.text, font).join('');
+    return kept.length < options.text.toLocaleUpperCase('tr-TR').replace(/\s/g, '').length;
+  }, [options.text, font]);
+
+  const update = (patch: Partial<StickerOptions>) => setOptions((current) => ({ ...current, ...patch }));
+
+  const handleDownload = async (format: Format) => {
+    if (!isValidPhone(options.phone)) {
+      setPhoneError(
+        options.phone.length < 10
+          ? 'Numarayı 10 hane olarak yaz: 555 123 45 67'
+          : 'Bu numara geçerli değil. Alan kodunu kontrol et.',
+      );
+      phoneRef.current?.focus();
       return;
     }
+    setExportError(null);
+    setExporting(true);
+    try {
+      const blob = format === 'png' ? await svgToPng(svg) : new Blob([svg], { type: 'image/svg+xml' });
+      downloadBlob(blob, `arac-qr-etiket.${format}`);
+    } catch (error) {
+      console.error(error);
+      setExportError('Dosya oluşturulamadı. Tekrar dene ya da diğer biçimi indir.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
-    // Retry mechanism to wait for element to be ready
-    const tryDownload = (retries = 5) => {
-      const wrapperElement = stickerRef.current;
-      
-      if (!wrapperElement || !(wrapperElement instanceof HTMLElement)) {
-        if (retries > 0) {
-          console.log(`Download: wrapper element bulunamadı, ${retries} deneme kaldı...`);
-          setTimeout(() => tryDownload(retries - 1), 200);
-          return;
-        }
-        alert('Sticker öğesi bulunamadı. Lütfen sayfayı yenileyin.');
-        return;
-      }
-
-      // Find the actual sticker element (first child div with the sticker content)
-      const stickerElement = wrapperElement.firstElementChild as HTMLElement;
-      if (!stickerElement || !(stickerElement instanceof HTMLElement)) {
-        if (retries > 0) {
-          console.log(`Download: sticker element bulunamadı, ${retries} deneme kaldı...`);
-          setTimeout(() => tryDownload(retries - 1), 200);
-          return;
-        }
-        alert('Sticker öğesi henüz yüklenmedi. Lütfen birkaç saniye bekleyip tekrar deneyin.');
-        return;
-      }
-
-      console.log('Download başlatılıyor...', stickerElement);
-
-      (async () => {
-        try {
-          console.log('html-to-image import ediliyor...');
-          const { toPng } = await import('html-to-image');
-          console.log('toPng çağrılıyor...');
-          
-          const dataUrl = await toPng(stickerElement, { 
-            cacheBust: true, 
-            pixelRatio: 4,
-            skipFonts: true, // Skip external fonts to avoid CORS errors
-          });
-          
-          console.log('Görsel oluşturuldu, indirme başlatılıyor...');
-          
-          const link = document.createElement('a');
-          link.download = `arac-qr-sticker-${Date.now()}.png`;
-          link.href = dataUrl;
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          
-          // Cleanup after a short delay
-          setTimeout(() => {
-            try {
-              if (typeof document !== 'undefined' && document.body && document.body.contains(link)) {
-                document.body.removeChild(link);
-              }
-            } catch (e) {
-              console.log('Link cleanup hatası:', e);
-            }
-          }, 100);
-          
-          console.log('İndirme tamamlandı');
-        } catch (err) {
-          console.error('İndirme hatası:', err);
-          alert('Görsel oluşturulurken bir hata oluştu: ' + (err instanceof Error ? err.message : String(err)));
-        }
-      })();
-    };
-
-    tryDownload();
-  }, []);
+  const downloadDisabled = exporting || !fontReady;
 
   return (
-    <div className="min-h-screen bg-[#F0F2F5] text-gray-800 font-sans selection:bg-blue-200">
-      
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md border-b border-gray-200 z-50">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-black text-white p-1.5 rounded-lg">
-              <Car className="w-5 h-5" />
+    <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section
+        aria-label="Önizleme"
+        className="flex items-center justify-center bg-glass px-6 py-8 lg:sticky lg:top-0 lg:order-2 lg:h-screen lg:py-12"
+      >
+        <div
+          role="img"
+          aria-label={
+            isValidPhone(options.phone)
+              ? `Etiket önizlemesi: ${options.text}`
+              : 'Etiket önizlemesi. QR kod, numaranı yazınca oluşur.'
+          }
+          className="sticker"
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      </section>
+
+      <main className="mx-auto w-full max-w-xl px-5 py-10 sm:px-8 lg:order-1 lg:py-14">
+        <h1 className="text-balance text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">Araç camı için QR etiket</h1>
+        <p className="mt-4 max-w-md text-lg text-muted">
+          Numaranı yaz, etiketi indir, camına yapıştır. Kodu okutan kişi seni doğrudan arar.
+        </p>
+
+        <form
+          className="mt-10 space-y-9"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!downloadDisabled) void handleDownload('png');
+          }}
+        >
+          <PhoneField
+            ref={phoneRef}
+            value={options.phone}
+            error={phoneError}
+            onChange={(phone) => {
+              setPhoneError(null);
+              update({ phone });
+            }}
+          />
+
+          <div>
+            <div className="flex items-baseline justify-between">
+              <label htmlFor="text" className="text-lg font-bold">
+                Etiket yazısı
+              </label>
+              <span className="text-sm tabular-nums text-muted">
+                {options.text.length}/{MAX_TEXT_LENGTH}
+              </span>
             </div>
-            <span className="font-bold text-lg tracking-tight">QR Oto Sticker</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 text-sm font-medium text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-            <Sparkles className="w-3 h-3 text-yellow-500" />
-            <span>Ücretsiz Araç İletişim Aracı</span>
-          </div>
-        </div>
-      </header>
-
-      <main className="pt-24 pb-12 px-4 max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-16 items-start">
-          
-          {/* Left: Design Controls */}
-          <div className="lg:col-span-5 order-2 lg:order-1 relative z-10">
-             <div className="mb-4 lg:hidden text-center">
-                <p className="text-gray-500 text-sm">Aşağıdan düzenlemeleri yapın</p>
-             </div>
-             <ControlPanel 
-                data={stickerData} 
-                onChange={handleDataChange} 
-                onDownload={handleDownload}
-              />
-          </div>
-
-          {/* Right: Live Preview */}
-          <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center sticky top-28 relative z-0">
-            
-            {/* Made by Badge */}
-            <div className="mb-4 lg:mb-6">
-              <a 
-                href="https://x.com/Fx_SoldieRR" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 lg:gap-2 px-3 lg:px-4 py-1.5 lg:py-2 bg-white/80 backdrop-blur-sm border border-gray-200 rounded-full text-[10px] lg:text-xs font-medium text-gray-600 hover:text-gray-900 hover:border-gray-300 hover:shadow-sm transition-all duration-200 group"
-              >
-                <span className="text-[9px] lg:text-[10px]">Made by</span>
-                <Twitter className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                <span className="font-semibold text-gray-700 group-hover:text-blue-600 transition-colors text-[10px] lg:text-xs">Baki Tekin</span>
-              </a>
-            </div>
-
-            <div className="text-center mb-8">
-              <h1 className="text-3xl lg:text-4xl font-black text-gray-900 mb-3 tracking-tight">
-                Aracın İçin <span className="text-blue-600">Akıllı Etiket</span>
-              </h1>
-              <p className="text-gray-500 text-lg max-w-md mx-auto">
-                Telefon numaranı gizli tutmana gerek yok, sadece QR kodu oluştur ve aracına yapıştır.
+            <textarea
+              id="text"
+              rows={2}
+              maxLength={MAX_TEXT_LENGTH}
+              value={options.text}
+              onChange={(event) => update({ text: event.target.value })}
+              aria-describedby={droppedCharacters ? 'text-hint' : undefined}
+              className="mt-3 block w-full resize-none rounded-md border border-line bg-white px-4 py-3 text-lg"
+            />
+            {droppedCharacters && (
+              <p id="text-hint" className="mt-2 text-muted">
+                Emoji ve bazı semboller etikette yer almaz.
               </p>
-            </div>
-
-            {/* Visual Stage */}
-            <div className="relative group">
-               {/* Decorative Background Glows */}
-               <div className="absolute -inset-4 bg-gradient-to-tr from-blue-500/20 to-purple-500/20 rounded-[3rem] blur-2xl opacity-50 pointer-events-none"></div>
-               
-               {/* Wrapper for the shadow that shouldn't be in the download */}
-               <div className="relative transition-transform duration-500 hover:scale-[1.02] hover:-rotate-1 drop-shadow-2xl" ref={stickerRef}>
-                 <StickerPreview data={stickerData} scale={1.1} />
-               </div>
-
-               {/* Reflection effect for realism */}
-               <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-white/10 to-transparent pointer-events-none rounded-r-lg opacity-50"></div>
-            </div>
-
-            <div className="mt-12 flex items-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-              <div className="flex flex-col items-center gap-1">
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                  <span className="text-xl">📷</span>
-                </div>
-                <span className="text-xs font-bold mt-1">iOS & Android</span>
-              </div>
-              <div className="h-px w-12 bg-gray-300"></div>
-              <div className="flex flex-col items-center gap-1">
-                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                  <span className="text-xl">📞</span>
-                </div>
-                <span className="text-xs font-bold mt-1">Tek Tıkla Ara</span>
-              </div>
-            </div>
-
+            )}
+            <ul className="mt-3 divide-y divide-line border-y border-line" aria-label="Hazır yazılar">
+              {PRESET_MESSAGES.map((message) => (
+                <li key={message}>
+                  <button
+                    type="button"
+                    aria-pressed={options.text === message}
+                    onClick={() => update({ text: message })}
+                    className="w-full py-2.5 text-left text-muted hover:text-ink aria-pressed:font-bold aria-pressed:text-ink"
+                  >
+                    {message}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+
+          <div>
+            <ChoiceGroup<FontId>
+              legend="Yazı stili"
+              name="font"
+              value={options.font}
+              options={FONTS}
+              onChange={(id) => update({ font: id })}
+              renderSample={(id) => (
+                <span aria-hidden className="text-3xl leading-none" style={{ fontFamily: `sticker-${id}` }}>
+                  Ağ
+                </span>
+              )}
+            />
+            {fontFailed && (
+              <p role="alert" className="mt-2 font-semibold text-alert">
+                Bu yazı stili yüklenemedi. Bağlantını kontrol et ya da başka bir stil seç.
+              </p>
+            )}
+          </div>
+
+          <ChoiceGroup<ThemeId>
+            legend="Renk"
+            name="theme"
+            value={options.theme}
+            options={THEMES}
+            onChange={(id) => update({ theme: id })}
+            renderSample={(id) => {
+              const theme = THEMES.find((item) => item.id === id)!;
+              return (
+                <span
+                  aria-hidden
+                  className="h-full w-full border-[5px]"
+                  style={{ background: theme.background, borderColor: theme.border }}
+                />
+              );
+            }}
+          />
+
+          <div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="submit"
+                disabled={downloadDisabled}
+                className="flex-1 rounded-md bg-plate px-6 py-4 text-lg font-bold text-white hover:bg-plate-dark disabled:opacity-50"
+              >
+                {exporting ? 'Hazırlanıyor…' : 'PNG indir'}
+              </button>
+              <button
+                type="button"
+                disabled={downloadDisabled}
+                onClick={() => void handleDownload('svg')}
+                className="rounded-md border-2 border-ink px-6 py-4 text-lg font-bold hover:bg-ink hover:text-white disabled:opacity-50"
+              >
+                SVG indir
+              </button>
+            </div>
+            {exportError && (
+              <p role="alert" className="mt-3 font-semibold text-alert">
+                {exportError}
+              </p>
+            )}
+            <p className="mt-3 text-muted">
+              8 × 12 cm basılacak şekilde hazırlanır. Matbaaya SVG gönder, evde bastıracaksan PNG yeterli. Yapıştırmadan
+              önce kodu telefonunla bir kez okut.
+            </p>
+          </div>
+        </form>
+
+        <footer className="mt-14 text-muted">
+          Yapan:{' '}
+          <a
+            href="https://x.com/Fx_SoldieRR"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-ink underline underline-offset-4"
+          >
+            Baki Tekin
+          </a>
+        </footer>
       </main>
     </div>
   );
-};
-
-export default App;
+}
