@@ -108,7 +108,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
           content: 'text-black',
           qrContainer: 'bg-white',
           qrColor: '#000000',
-          border: 'border-[8px] border-black'
+          border: ''
         };
     }
   };

@@ -14,10 +14,10 @@ Araç camı için özel QR kodlu sticker'lar oluşturan modern ve kullanıcı do
 ## 📸 Tema Örnekleri
 
 ### 1. Classic (Klasik) Tema
-Parlak sarı arka plan ve siyah kenarlık ile klasik taksi sarısı görünümü. Yüksek görünürlük ve dikkat çekici tasarım.
+Parlak sarı arka plan ve siyah yazı ile klasik taksi sarısı görünümü. Yüksek görünürlük ve dikkat çekici tasarım.
 
 ![Classic Theme](./assets/classic-theme.png)
-*Klasik sarı tema - Siyah kenarlık ve parlak sarı arka plan*
+*Klasik sarı tema - Parlak sarı arka plan ve siyah yazı*
 
 ### 2. Modern (Koyu) Tema
 Siyah arka plan üzerinde beyaz metin ve QR kod. Modern ve şık görünüm.
