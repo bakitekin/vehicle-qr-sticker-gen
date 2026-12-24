@@ -71,7 +71,7 @@ const App: React.FC = () => {
           
           const dataUrl = await toPng(stickerElement, { 
             cacheBust: true, 
-            pixelRatio: 4,
+            pixelRatio: 8, // ~2400x3600 px: 20 cm genişlikte ~300 DPI
             skipFonts: true, // Skip external fonts to avoid CORS errors
             fontEmbedCSS: stickerData.textStyle === 'rounded' ? await roundedFontCSS() : undefined,
           });
