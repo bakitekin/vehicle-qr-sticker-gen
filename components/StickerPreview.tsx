@@ -56,7 +56,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
       case 'ultra':
         return {
           container: 'bg-orange-500', // Cam için parlak turuncu
-          content: 'text-white',
+          content: 'text-black',
           qrContainer: 'bg-white',
           qrColor: '#000000', // Siyah QR kodu en iyi okunabilirlik için
           border: ''
