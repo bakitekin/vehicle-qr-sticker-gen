@@ -1,104 +1,55 @@
 # QR Oto Sticker Generator
 
-Araç camı için özel QR kodlu sticker'lar oluşturan modern ve kullanıcı dostu web uygulaması. Telefon numaranızı QR koda çevirerek, insanların sizinle kolayca iletişim kurabilmesini sağlayın.
+Telefon numaranı QR koda çevirip araç camı için baskıya hazır etiket üreten web uygulaması. Kodu okutan kişi seni doğrudan arar. Numara tarayıcıdan çıkmaz, sunucuya gönderilmez.
 
-## 🚗 Özellikler
+![Uygulama arayüzü](./assets/app-interface.png)
 
-- **5 Farklı Tema**: Klasik, Koyu, Mavi, Beyaz ve Ultra temalar
-- **Yüksek Kaliteli Çıktı**: Yüksek çözünürlükte PNG formatında indirme
-- **Hızlı İletişim**: QR kod okutularak doğrudan telefon arama
-- **Özelleştirilebilir İçerik**: Hazır mesaj şablonları veya kendi metninizi ekleyin
-- **Canlı Önizleme**: Değişikliklerinizi anında görün
-- **Modern Arayüz**: Responsive ve kullanıcı dostu tasarım
+## Özellikler
 
-## 📸 Tema Örnekleri
+- **5 renk teması**: Klasik, Koyu, Mavi, Beyaz, Ultra
+- **5 yazı stili**: Tabela, Afiş, Blok, Yuvarlak, Spor
+- **Kendiliğinden sığan yazı**: Satırlar ve punto metne göre ayarlanır, QR kodun yeri ve boyutu hiç değişmez
+- **PNG ve SVG çıktı**: 2400 × 3600 px PNG ya da 8 × 12 cm vektör SVG
+- **Numara denetimi**: `0555…`, `+90 555…` gibi biçimler tanınır, eksik numarayla etiket indirilemez
 
-### 1. Classic (Klasik) Tema
-Parlak sarı arka plan ve siyah kenarlık ile klasik taksi sarısı görünümü. Yüksek görünürlük ve dikkat çekici tasarım.
+| Klasik | Koyu | Mavi | Beyaz | Ultra |
+| --- | --- | --- | --- | --- |
+| ![Klasik](./assets/classic-theme.png) | ![Koyu](./assets/modern-theme.png) | ![Mavi](./assets/navy-theme.png) | ![Beyaz](./assets/minimal-theme.png) | ![Ultra](./assets/ultra-theme.png) |
 
-![Classic Theme](./assets/classic-theme.png)
-*Klasik sarı tema - Siyah kenarlık ve parlak sarı arka plan*
+## Kurulum
 
-### 2. Modern (Koyu) Tema
-Siyah arka plan üzerinde beyaz metin ve QR kod. Modern ve şık görünüm.
+Node.js 24 gerekir.
 
-![Modern Theme](./assets/modern-theme.png)
-*Koyu tema - Siyah arka plan, beyaz metin ve QR kod*
-
-### 3. Navy (Mavi) Tema
-Lacivert arka plan ile profesyonel ve güvenilir görünüm. Mavi tonlarında QR kod.
-
-![Navy Theme](./assets/navy-theme.png)
-*Mavi tema - Lacivert arka plan ve mavi tonlarında QR kod*
-
-### 4. Minimal (Beyaz) Tema
-Temiz beyaz arka plan ile minimalist ve profesyonel tasarım. Gri kenarlık detayı.
-
-![Minimal Theme](./assets/minimal-theme.png)
-*Beyaz tema - Minimalist tasarım, beyaz arka plan ve gri kenarlık*
-
-### 5. Ultra Tema
-Parlak turuncu renk ile cam üzerinde maksimum görünürlük. Cam sticker'lar için ideal renk seçimi.
-
-![Ultra Theme](./assets/ultra-theme.png)
-*Ultra tema - Parlak turuncu arka plan, camda mükemmel görünürlük*
-
-## 🖥️ Uygulama Arayüzü
-
-![Application Interface](./assets/app-interface.png)
-*Kontrol paneli (sol) ve canlı önizleme (sağ) ile kullanıcı dostu arayüz*
-
-## 🚀 Kurulum ve Kullanım
-
-### Gereksinimler
-- Node.js (v18 veya üzeri)
-
-### Kurulum
-
-1. Bağımlılıkları yükleyin:
 ```bash
 npm install
-```
-
-2. Geliştirme sunucusunu başlatın:
-```bash
 npm run dev
 ```
 
-3. Tarayıcınızda `http://localhost:3000` adresine gidin
+Uygulama `http://localhost:3000` adresinde açılır.
 
-### Üretim Build'i
+| Komut | İşlev |
+| --- | --- |
+| `npm run build` | Üretim derlemesi |
+| `npm test` | Her tema, yazı stili ve metin için QR'ı çözüp doğrular |
+| `npm run typecheck` | TypeScript denetimi |
 
-```bash
-npm run build
-```
+## Nasıl çalışır
 
-Build edilmiş dosyalar `.next` klasöründe oluşturulur.
+Etiketin tek çizim kaynağı `lib/sticker.ts` içindeki `buildStickerSvg` işlevidir. Önizleme, PNG ve SVG aynı çıktıyı kullanır.
 
-## 📱 Kullanım
+- `lib/sticker.ts`: QR matrisi ve etiket geometrisi
+- `lib/lettering.ts`: Yazıyı satırlara bölme, sığdırma ve vektöre çevirme
+- `lib/options.ts`: Temalar, yazı stilleri, hazır mesajlar
+- `lib/phone.ts`: Numara biçimleri ve doğrulama
 
-1. **Telefon Numarası**: Telefon numaranızı girin (90 ile başlayan format: 905551234567)
-2. **Tema Seçin**: 5 farklı temadan birini seçin
-3. **İçerik Düzenleyin**: Hazır mesajları kullanın veya kendi metninizi yazın
-4. **İndirin**: Yüksek kaliteli PNG formatında sticker'ı indirin
-5. **Yapıştırın**: Sticker'ı aracınızın camına yapıştırın!
+Yeni yazı stili eklemek için TTF dosyasını `public/fonts` içine koy, `lib/options.ts` ve `styles/globals.css` dosyalarına ekle.
 
-## 🛠️ Teknolojiler
+## Baskı önerileri
 
-- **Next.js 14** - React framework
-- **React 18** - Modern UI kütüphanesi
-- **TypeScript** - Tip güvenliği
-- **Tailwind CSS** - Utility-first CSS framework
-- **QRCode.react** - QR kod oluşturma
-- **html-to-image** - Yüksek kaliteli görüntü export
+- Etiketi 8 × 12 cm'den küçük basma, matbaaya SVG gönder.
+- Yapıştırmadan önce kodu kendi telefonunla okut.
+- Düz ve temiz bir yüzeye yapıştır, QR'ın etrafındaki beyaz boşluğu kesme.
 
-## 📄 Lisans
+## Lisans
 
-Bu proje özel kullanım içindir.
-
-## 💡 İpuçları
-
-- Ultra tema, cam sticker'lar için en iyi görünürlüğü sağlar
-- QR kodun okunabilirliği için yeterli boşluk bırakın
-- Sticker'ı düz ve temiz bir yüzeye yapıştırın
-- Telefon numaranızı doğru formatta girin (90 ile başlayan 12 haneli)
+Bu proje özel kullanım içindir. `public/fonts` içindeki yazı tipleri SIL Open Font License 1.1 ile dağıtılır; lisans metinleri aynı klasördedir.
