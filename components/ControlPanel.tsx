@@ -18,6 +18,11 @@ const ControlPanel: React.FC<ControlPanelProps> = ({ data, onChange, onDownload 
     { id: 'navy', name: 'Mavi', color: 'bg-blue-800' },
     { id: 'minimal', name: 'Beyaz', color: 'bg-white border border-gray-200' },
     { id: 'ultra', name: 'Ultra', color: 'bg-orange-500' },
+    { id: 'red', name: 'Kırmızı', color: 'bg-red-600' },
+    { id: 'green', name: 'Yeşil', color: 'bg-green-700' },
+    { id: 'purple', name: 'Mor', color: 'bg-purple-700' },
+    { id: 'pink', name: 'Pembe', color: 'bg-pink-600' },
+    { id: 'teal', name: 'Turkuaz', color: 'bg-teal-700' },
   ];
 
   const textStyles: { id: TextStyle; name: string }[] = [

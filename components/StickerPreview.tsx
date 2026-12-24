@@ -61,6 +61,46 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
           qrColor: '#000000', // Siyah QR kodu en iyi okunabilirlik için
           border: ''
         };
+      case 'red':
+        return {
+          container: 'bg-red-600',
+          content: 'text-white',
+          qrContainer: 'bg-white',
+          qrColor: '#000000',
+          border: ''
+        };
+      case 'green':
+        return {
+          container: 'bg-green-700',
+          content: 'text-white',
+          qrContainer: 'bg-white',
+          qrColor: '#000000',
+          border: ''
+        };
+      case 'purple':
+        return {
+          container: 'bg-purple-700',
+          content: 'text-white',
+          qrContainer: 'bg-white',
+          qrColor: '#000000',
+          border: ''
+        };
+      case 'pink':
+        return {
+          container: 'bg-pink-600',
+          content: 'text-white',
+          qrContainer: 'bg-white',
+          qrColor: '#000000',
+          border: ''
+        };
+      case 'teal':
+        return {
+          container: 'bg-teal-700',
+          content: 'text-white',
+          qrContainer: 'bg-white',
+          qrColor: '#000000',
+          border: ''
+        };
       case 'classic':
       default:
         return {

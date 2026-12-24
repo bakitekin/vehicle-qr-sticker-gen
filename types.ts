@@ -1,4 +1,4 @@
-export type StickerTheme = 'classic' | 'modern' | 'minimal' | 'navy' | 'ultra';
+export type StickerTheme = 'classic' | 'modern' | 'minimal' | 'navy' | 'ultra' | 'red' | 'green' | 'purple' | 'pink' | 'teal';
 export type TextStyle = 'normal' | 'rounded';
 
 /** QR kodun açacağı şey. */
