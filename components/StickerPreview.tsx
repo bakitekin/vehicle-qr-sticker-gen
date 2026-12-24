@@ -1,5 +1,5 @@
 import React, { forwardRef, useLayoutEffect, useRef } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 import { StickerData } from '../types';
 import { ROUNDED_FONT } from '../roundedFont';
 import { buildQrValue } from '../qrContent';
@@ -176,7 +176,7 @@ const StickerPreview = forwardRef<HTMLDivElement, StickerPreviewProps>(({ data, 
       <div className="relative z-10 shrink-0 flex items-center justify-center">
         {/* The visual container for the QR */}
         <div className={`${styles.qrContainer} p-4 rounded-[2rem] shadow-sm`}>
-          <QRCodeCanvas
+          <QRCodeSVG
             value={qrValue ?? 'https://google.com'} // Boşken üstü örtülü bir taslak görünür
             size={215 * scale} // Increased size significantly
             level={qrValue && qrValue.length > 44 ? 'M' : 'H'} // Uzun adreste kareler fazla küçülmesin
